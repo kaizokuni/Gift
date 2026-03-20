@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gift Box - Aid Mubarak</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Georgia', serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── Starfield background ── */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      animation: twinkle var(--d) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.1; transform: scale(0.8); }
+      to   { opacity: 1;   transform: scale(1.2); }
+    }
+
+    /* ── Floating particles ── */
+    .particle {
+      position: fixed;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      animation: float var(--fd) ease-in-out infinite;
+    }
+    @keyframes float {
+      0%   { transform: translateY(100vh) rotate(0deg);   opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ── Scene wrapper ── */
+    #scene {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── Gift box ── */
+    #gift-wrap {
+      position: relative;
+      cursor: pointer;
+      width: 200px;
+      animation: giftBounce 2s ease-in-out infinite;
+      transition: transform 0.3s;
+      filter: drop-shadow(0 0 30px rgba(220, 20, 60, 0.6));
+    }
+    #gift-wrap:hover { animation: none; transform: scale(1.07); }
+    @keyframes giftBounce {
+      0%, 100% { transform: translateY(0)    rotate(-2deg); }
+      50%       { transform: translateY(-18px) rotate(2deg);  }
+    }
+
+    .gift-box {
+      width: 200px;
+      height: 160px;
+      background: linear-gradient(135deg, #b80000, #dc143c, #ff2244);
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 0 10px 40px rgba(220,20,60,0.5), inset 0 2px 6px rgba(255,255,255,0.2);
+      border: 2px solid rgba(255,80,100,0.4);
+    }
+    .gift-box::before {
+      content: '';
+      position: absolute;
+      left: 50%; top: 0; bottom: 0;
+      width: 28px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #ffd700, #ffec6e, #ffd700);
+      border-radius: 4px;
+      box-shadow: 0 0 12px rgba(255,215,0,0.6);
+    }
+    .gift-box::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      height: 28px;
+      transform: translateY(-50%);
+      background: linear-gradient(180deg, #ffd700, #ffec6e, #ffd700);
+      border-radius: 4px;
+      box-shadow: 0 0 12px rgba(255,215,0,0.6);
+    }
+
+    /* Lid */
+    .gift-lid {
+      width: 220px;
+      height: 55px;
+      background: linear-gradient(135deg, #8b0000, #c0000a, #e8001a);
+      border-radius: 8px;
+      position: absolute;
+      top: -55px; left: -10px;
+      box-shadow: 0 -5px 20px rgba(220,20,60,0.4), inset 0 2px 6px rgba(255,255,255,0.15);
+      border: 2px solid rgba(255,80,100,0.4);
+      transition: transform 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  opacity 1.2s ease;
+      transform-origin: top center;
+    }
+    .gift-lid::before {
+      content: '';
+      position: absolute;
+      left: 50%; top: 0; bottom: 0;
+      width: 28px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #ffd700, #ffec6e, #ffd700);
+      border-radius: 4px;
+    }
+
+    /* Bow */
+    .bow {
+      position: absolute;
+      top: -90px; left: 50%;
+      transform: translateX(-50%);
+      width: 100px; height: 50px;
+      transition: opacity 1s ease;
+    }
+    .bow-left, .bow-right {
+      position: absolute;
+      bottom: 0;
+      width: 42px; height: 42px;
+      border-radius: 50% 50% 0 50%;
+      background: linear-gradient(135deg, #ffd700, #ffb800);
+      box-shadow: 0 0 15px rgba(255,215,0,0.6);
+    }
+    .bow-left  { left: 0;  transform: rotate(135deg); }
+    .bow-right { right: 0; transform: rotate(-45deg);  border-radius: 50% 50% 50% 0; }
+    .bow-center {
+      position: absolute;
+      bottom: 4px; left: 50%;
+      transform: translateX(-50%);
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffe55c, #ffd700);
+      box-shadow: 0 0 10px rgba(255,215,0,0.8);
+      z-index: 2;
+    }
+
+    /* Gift glitter dots */
+    .glitter {
+      position: absolute;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #fff;
+      animation: glitterAnim 1.5s ease-in-out infinite alternate;
+    }
+    @keyframes glitterAnim {
+      from { opacity: 0.2; transform: scale(0.5); }
+      to   { opacity: 1;   transform: scale(1.5); }
+    }
+
+    /* Click hint */
+    .hint {
+      margin-top: 30px;
+      color: rgba(255,215,0,0.8);
+      font-size: 16px;
+      letter-spacing: 2px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; }
+      50%       { opacity: 1; }
+    }
+
+    /* ── FLOWERS ── */
+    #flowers-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      display: none;
+    }
+
+    .flower {
+      position: absolute;
+      transform-origin: center bottom;
+      animation: growFlower 1.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      opacity: 0;
+    }
+    @keyframes growFlower {
+      0%   { transform: scale(0) translateY(60px); opacity: 0; }
+      60%  { opacity: 1; }
+      100% { transform: scale(1) translateY(0);    opacity: 1; }
+    }
+
+    .petal {
+      position: absolute;
+      width: 28px; height: 50px;
+      border-radius: 50% 50% 30% 30%;
+      transform-origin: 50% 100%;
+      animation: petalWave 3s ease-in-out infinite alternate;
+    }
+    @keyframes petalWave {
+      from { filter: brightness(0.9); }
+      to   { filter: brightness(1.3); }
+    }
+
+    .flower-center {
+      position: absolute;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff176, #ffd600);
+      box-shadow: 0 0 10px rgba(255,214,0,0.8);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+    }
+
+    .stem {
+      position: absolute;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      background: linear-gradient(180deg, #2d7a2d, #1a5c1a);
+      border-radius: 3px;
+      transform-origin: bottom center;
+    }
+    .leaf {
+      position: absolute;
+      width: 22px; height: 14px;
+      border-radius: 50% 0;
+      background: linear-gradient(135deg, #2d7a2d, #4caf50);
+    }
+
+    /* ── Explosion petals ── */
+    .burst-petal {
+      position: fixed;
+      pointer-events: none;
+      border-radius: 50% 50% 30% 30%;
+      animation: burstFly var(--bt) ease-out forwards;
+      z-index: 20;
+    }
+    @keyframes burstFly {
+      0%   { transform: translate(0,0) rotate(var(--br)) scale(0); opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translate(var(--bx), var(--by)) rotate(calc(var(--br) + 540deg)) scale(0.3); opacity: 0; }
+    }
+
+    /* ── Message ── */
+    #message {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.5s ease;
+    }
+    #message.visible { opacity: 1; }
+
+    .message-text {
+      font-size: clamp(2rem, 6vw, 5rem);
+      font-weight: bold;
+      text-align: center;
+      line-height: 1.3;
+      letter-spacing: 4px;
+      background: linear-gradient(90deg, #ff6b6b, #ffd700, #ff6b6b, #ff2244, #ffd700);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 3s linear infinite, textGlow 2s ease-in-out infinite alternate;
+      text-shadow: none;
+      padding: 0 20px;
+    }
+    @keyframes shimmer {
+      from { background-position: 0% center; }
+      to   { background-position: 300% center; }
+    }
+    @keyframes textGlow {
+      from { filter: drop-shadow(0 0 10px rgba(220,20,60,0.8)); }
+      to   { filter: drop-shadow(0 0 30px rgba(255,215,0,0.9)); }
+    }
+
+    .sub-text {
+      margin-top: 16px;
+      font-size: clamp(1rem, 3vw, 1.6rem);
+      color: rgba(255,215,0,0.75);
+      letter-spacing: 6px;
+      animation: fadeInUp 1s ease 2s both;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Orbiting hearts ── */
+    .heart-orbit {
+      position: fixed;
+      font-size: 24px;
+      pointer-events: none;
+      z-index: 25;
+      animation: orbit var(--ot) linear infinite;
+      transform-origin: calc(var(--or)) calc(var(--or));
+    }
+    @keyframes orbit {
+      from { transform: rotate(var(--os)) translateX(var(--or)) rotate(calc(-1 * var(--os))); }
+      to   { transform: rotate(calc(var(--os) + 360deg)) translateX(var(--or)) rotate(calc(-1 * (var(--os) + 360deg))); }
+    }
+
+    /* ── Confetti ── */
+    .confetti {
+      position: fixed;
+      width: 10px; height: 10px;
+      pointer-events: none;
+      z-index: 22;
+      animation: confettiFall var(--cf) ease-in forwards;
+      border-radius: var(--cr);
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg);   opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Flowers layer -->
+<div id="flowers-container"></div>
+
+<!-- Main scene -->
+<div id="scene">
+  <div id="gift-wrap" onclick="openGift()">
+    <div style="position:relative;">
+      <!-- Bow -->
+      <div class="bow" id="bow">
+        <div class="bow-left"></div>
+        <div class="bow-right"></div>
+        <div class="bow-center"></div>
+      </div>
+      <!-- Lid -->
+      <div class="gift-lid" id="lid"></div>
+      <!-- Box -->
+      <div class="gift-box" id="box">
+        <!-- glitter dots -->
+        <div class="glitter" style="top:20%;left:25%;--d:1.1s;"></div>
+        <div class="glitter" style="top:60%;left:70%;--d:0.8s;"></div>
+        <div class="glitter" style="top:40%;left:55%;--d:1.4s;"></div>
+        <div class="glitter" style="top:75%;left:30%;--d:0.6s;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="hint" id="hint">✨ Click to open ✨</div>
+</div>
+
+<!-- Message -->
+<div id="message">
+  <div class="message-text">عيد مبارك<br>هبة</div>
+  <div class="sub-text">Aid Mubarak Hiba 🌹</div>
+</div>
+
+<script>
+  /* ── Stars ── */
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 180; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 3 + 1;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%;
+      left:${Math.random()*100}%;
+      --d:${(Math.random()*3+1).toFixed(1)}s;
+      animation-delay:${(Math.random()*3).toFixed(1)}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  /* ── Floating particles ── */
+  const colors = ['#dc143c','#ff4466','#ffd700','#ff6b6b','#ff2244','#ffb6c1'];
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      --fd:${(Math.random()*10+8).toFixed(1)}s;
+      animation-delay:${(Math.random()*10).toFixed(1)}s;
+      opacity:0.6;
+    `;
+    document.body.appendChild(p);
+  }
+
+  /* ── Open gift ── */
+  let opened = false;
+  function openGift() {
+    if (opened) return;
+    opened = true;
+
+    const lid  = document.getElementById('lid');
+    const bow  = document.getElementById('bow');
+    const hint = document.getElementById('hint');
+    const gw   = document.getElementById('gift-wrap');
+
+    // Stop bounce, animate lid flying up
+    gw.style.animation = 'none';
+    lid.style.transform = 'rotateX(-120deg) translateY(-80px)';
+    lid.style.opacity   = '0';
+    bow.style.opacity   = '0';
+    hint.style.opacity  = '0';
+
+    // Burst petals from center
+    setTimeout(createBurst, 400);
+    // Grow flowers
+    setTimeout(createFlowers, 700);
+    // Confetti
+    setTimeout(createConfetti, 900);
+    // Show message
+    setTimeout(() => {
+      document.getElementById('message').classList.add('visible');
+      createOrbitingHearts();
+    }, 2000);
+    // Hide gift box
+    setTimeout(() => { gw.style.opacity = '0'; }, 1500);
+  }
+
+  /* ── Burst ── */
+  function createBurst() {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    for (let i = 0; i < 40; i++) {
+      const bp = document.createElement('div');
+      bp.className = 'burst-petal';
+      const angle = (i / 40) * Math.PI * 2;
+      const dist  = 150 + Math.random() * 250;
+      const bx    = Math.cos(angle) * dist;
+      const by    = Math.sin(angle) * dist - 100;
+      const size  = 10 + Math.random() * 20;
+      bp.style.cssText = `
+        left:${cx}px; top:${cy}px;
+        width:${size}px; height:${size * 1.6}px;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        --bx:${bx}px; --by:${by}px;
+        --br:${Math.random()*360}deg;
+        --bt:${(0.6 + Math.random()*0.8).toFixed(2)}s;
+        box-shadow: 0 0 8px rgba(220,20,60,0.5);
+      `;
+      document.body.appendChild(bp);
+      setTimeout(() => bp.remove(), 1500);
+    }
+  }
+
+  /* ── Flowers ── */
+  function createFlowers() {
+    const container = document.getElementById('flowers-container');
+    container.style.display = 'block';
+
+    const positions = [
+      { left: '10%', bottom: '5%',  size: 120, delay: 0    },
+      { left: '22%', bottom: '8%',  size: 150, delay: 100  },
+      { left: '38%', bottom: '3%',  size: 170, delay: 200  },
+      { left: '52%', bottom: '6%',  size: 160, delay: 150  },
+      { left: '66%', bottom: '4%',  size: 145, delay: 250  },
+      { left: '78%', bottom: '9%',  size: 130, delay: 80   },
+      { left: '88%', bottom: '5%',  size: 115, delay: 320  },
+      { left: '30%', bottom: '20%', size: 100, delay: 400  },
+      { left: '50%', bottom: '18%', size: 110, delay: 450  },
+      { left: '70%', bottom: '22%', size: 95,  delay: 350  },
+      { left: '15%', bottom: '30%', size: 85,  delay: 500  },
+      { left: '85%', bottom: '28%', size: 90,  delay: 480  },
+    ];
+
+    positions.forEach(pos => {
+      setTimeout(() => {
+        const flower = document.createElement('div');
+        flower.className = 'flower';
+        const stemH = pos.size * 0.55;
+        const headR = pos.size * 0.22;
+        flower.style.cssText = `
+          left:${pos.left}; bottom:${pos.bottom};
+          width:${pos.size * 0.5}px; height:${pos.size}px;
+        `;
+        flower.innerHTML = buildFlower(stemH, headR, pos.size);
+        container.appendChild(flower);
+        // gentle sway
+        flower.style.animation = `growFlower 1.8s cubic-bezier(0.34,1.56,0.64,1) forwards`;
+        setTimeout(() => {
+          flower.style.animation = `sway ${2.5 + Math.random()}s ease-in-out infinite alternate`;
+        }, 1800);
+      }, pos.delay);
+    });
+
+    // Add sway keyframes dynamically if not present
+    if (!document.getElementById('swayStyle')) {
+      const s = document.createElement('style');
+      s.id = 'swayStyle';
+      s.textContent = `
+        @keyframes sway {
+          from { transform: rotate(-4deg); }
+          to   { transform: rotate(4deg);  }
+        }
+      `;
+      document.head.appendChild(s);
+    }
+  }
+
+  function buildFlower(stemH, headR, size) {
+    const numPetals = 8;
+    let petalsHTML = '';
+    for (let i = 0; i < numPetals; i++) {
+      const angle = (i / numPetals) * 360;
+      const shade = `hsl(${345 + Math.random()*20}, ${85 + Math.random()*15}%, ${40 + Math.random()*20}%)`;
+      petalsHTML += `
+        <div class="petal" style="
+          transform: rotate(${angle}deg) translateY(-${headR * 0.8}px);
+          background: radial-gradient(ellipse at 50% 80%, ${shade}, #8b0000);
+          width:${headR * 0.85}px;
+          height:${headR * 1.6}px;
+          left:calc(50% - ${headR * 0.425}px);
+          top:calc(50% - ${headR * 1.4}px);
+          box-shadow: 0 0 8px rgba(220,20,60,0.4);
+          animation-delay:${(Math.random()*2).toFixed(1)}s;
+        "></div>
+      `;
+    }
+
+    // leaves
+    const leafOffset = stemH * 0.45;
+    const l2Offset   = stemH * 0.65;
+
+    return `
+      <div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:${headR*2.5}px;height:${headR*2.5}px;">
+        ${petalsHTML}
+        <div class="flower-center" style="width:${headR*0.9}px;height:${headR*0.9}px;"></div>
+      </div>
+      <div class="stem" style="height:${stemH}px;bottom:0;left:50%;transform:translateX(-50%);width:${Math.max(4,headR*0.18)}px;background:linear-gradient(180deg,#2d7a2d,#1a5c1a);">
+        <div class="leaf" style="bottom:${leafOffset}px;left:${Math.max(4,headR*0.18)}px;width:${headR*0.9}px;height:${headR*0.55}px;transform:rotate(-30deg);"></div>
+        <div class="leaf" style="bottom:${l2Offset}px;right:${Math.max(4,headR*0.18)}px;width:${headR*0.9}px;height:${headR*0.55}px;transform:rotate(30deg) scaleX(-1);"></div>
+      </div>
+    `;
+  }
+
+  /* ── Confetti ── */
+  function createConfetti() {
+    const confettiColors = ['#dc143c','#ffd700','#ff69b4','#ff4500','#ff6347','#fff','#adff2f'];
+    for (let i = 0; i < 120; i++) {
+      setTimeout(() => {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.cssText = `
+          left:${Math.random()*100}%;
+          background:${confettiColors[Math.floor(Math.random()*confettiColors.length)]};
+          --cf:${(1.5 + Math.random()*2.5).toFixed(1)}s;
+          --cr:${Math.random() > 0.5 ? '50%' : '0%'};
+          animation-delay:${(Math.random()*1.5).toFixed(2)}s;
+          width:${6 + Math.random()*8}px;
+          height:${6 + Math.random()*8}px;
+        `;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 5000);
+      }, i * 20);
+    }
+  }
+
+  /* ── Orbiting hearts ── */
+  function createOrbitingHearts() {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    const heartEmojis = ['❤️','🌹','💖','🌸','💕'];
+    for (let i = 0; i < 8; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart-orbit';
+      h.textContent = heartEmojis[i % heartEmojis.length];
+      const radius = 220 + Math.random() * 120;
+      const duration = 4 + Math.random() * 4;
+      const startAngle = (i / 8) * 360;
+      h.style.cssText = `
+        left:${cx}px; top:${cy}px;
+        font-size:${20 + Math.random()*16}px;
+        --ot:${duration.toFixed(1)}s;
+        --or:${radius.toFixed(0)}px;
+        --os:${startAngle}deg;
+      `;
+      document.body.appendChild(h);
+    }
+  }
+</script>
+</body>
+</html>
